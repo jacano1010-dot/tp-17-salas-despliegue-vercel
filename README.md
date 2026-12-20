@@ -4,9 +4,9 @@ Trabajo Práctico 17. Continúa el TP16 (Reservas + clima) y prepara la publicac
 
 ## Versión publicada
 
-- URL HTTPS (producción): **PENDIENTE — completar después del deploy en Vercel**
-- Fecha de verificación: **PENDIENTE**
-- Commit publicado: **PENDIENTE** (usar el hash corto del commit desplegado)
+- URL HTTPS (producción): https://tp-17-salas-despliegue-vercel.vercel.app
+- Fecha de verificación: 20/12/2026
+- Commit publicado: `449e26d` (`TP17: entrada Vercel, vercel.json y README de despliegue`)
 
 > Importante: esta entrega debe verificarse sobre el dominio `*.vercel.app` en una ventana privada y en Postman.
 
@@ -51,33 +51,34 @@ node --env-file=.env -e "require('./app').listen(3000)"
 - API: `/api/reservas/consulta`, `/api/reservas/:id`, `/api/clima`
 - Auth API: `/api/auth/csrf`, `/api/auth/login`, `/api/auth/sesion`, `/api/auth/salir`
 
-## Evidencias (completar sobre la URL publicada)
+## Evidencias (verificado sobre la URL publicada)
 
 ### 1) Versión publicada
-- URL HTTPS: 
-- Fecha:
-- Commit (corto):
+- URL HTTPS: https://tp-17-salas-despliegue-vercel.vercel.app
+- Fecha: 20/12/2026
+- Commit (corto): `449e26d`
 
 ### 2) Consulta (200 + dato reconocible)
 - `GET /reservas` (web): estado 200, se ve el listado.
-- `GET /api/reservas/consulta`: estado 200. Dato reconocible: (ej. "Ana Alba" / total / id).
-- `GET /api/reservas/:id` (reserva conocida del TP16): estado 200, mismo registro.
+- `GET /api/reservas/consulta`: estado 200. Antes del alta: `{"total":0}`; después: `total=1`, reserva de **Ana Alba** (Sala Norte).
+- `GET /api/reservas/6b27e3d711a8dc2a226d5d66`: estado 200, mismo registro (ID ficticio de prueba).
 
 ### 3) Sesión y escritura (web + Postman)
-- Alta desde la web: reserva ficticia creada (ej. Ana Alba, ana.alba@example.com, Sala Norte, 2 personas, turno Mañana). ID: _____. Estado inicial: _____.
-- Postman:
-  - `GET /api/auth/csrf` (guardar cookie + `csrfToken`)
+- Alta desde la web: reserva ficticia creada con **Ana Alba**, `ana.alba.vercel@example.com`, **Sala Norte**, 2 personas, turno **Mañana**, fecha 2026-12-22. ID: `6b27e3d711a8dc2a226d5d66`. Estado inicial: **pendiente**.
+- Postman (mismo dominio HTTPS):
+  - `GET /api/auth/csrf` → 200 (cookie de sesión + `csrfToken`)
+  - `POST /api/auth/registro` con header `X-CSRF-Token` → 201 (cuenta ficticia)
   - `POST /api/auth/login` con header `X-CSRF-Token` y body `{ "email": "...", "clave": "..." }` → 200
-  - `GET /api/auth/csrf` de nuevo (token renovado tras login)
-  - `PATCH /api/reservas/{{id}}` con header `X-CSRF-Token` y body `{ "estado": "confirmada" }` → 200
-- Al recargar la web el estado se ve: **confirmada**.
+  - `GET /api/auth/csrf` de nuevo → 200 (token renovado tras el login)
+  - `PATCH /api/reservas/6b27e3d711a8dc2a226d5d66` con header `X-CSRF-Token` y body `{ "estado": "confirmada" }` → 200
+- Al recargar `/reservas` con la sesión iniciada el estado se ve: **confirmada**.
 
 ### 4) Permisos
-- Con otra cuenta de práctica: intentar cambiar/eliminar la reserva ajena → rechazado (403) y **el cambio no se aplica**.
+- Con otra cuenta de práctica (`otra.cuenta.vercel@example.com`): `PATCH /api/reservas/6b27e3d711a8dc2a226d5d66` → **403** `Solo la cuenta creadora puede realizar esta acción.` y el estado sigue siendo **confirmada** (el cambio no se aplica).
 
 ### 5) Integración clima (modo local)
-- `GET /clima` (web): muestra localidad, hora, temperatura, viento y fuente `ejemplo-local`.
-- `GET /api/clima`: 200 con los mismos valores. Valor coincidente: _____. Fuente: `ejemplo-local`.
+- `GET /clima` (web): 200, muestra San Miguel de Tucumán, 2026-12-14T10:00, 24.3 °C, 12.5 km/h y fuente `ejemplo-local`.
+- `GET /api/clima`: 200 con los mismos valores. Valor coincidente: **24.3 °C** (12.5 km/h). Fuente: `ejemplo-local`.
 
 ## Notas
 
